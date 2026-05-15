@@ -1,0 +1,16 @@
+# On ignore les modules de dépendances
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+
+# On ignore les environnements virtuels Python
+env/
+venv/
+.env
+
+# On ignore les fichiers de build
+dist/
+build/
+
+# Systèmes
+.DS_Store
