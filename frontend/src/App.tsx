@@ -1,24 +1,31 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { 
-  Home, History, Settings, User, Activity, Dumbbell, 
-  Heart, Clock, TrendingUp, Ruler, LogIn, Mail, Lock, LogOut 
+  Home, History, Settings, Activity, Dumbbell,
+  Heart, Clock, TrendingUp, Ruler, Mail, Lock, LogOut
 } from 'lucide-react';
 
 // Tes futurs composants
+
 import LiveAnalysis from './components/analyse';
 import SessionHistory from './components/history';
 import SettingsProfile from './components/setting';
 
+import Signup from './components/Signup';
+import BiometricInfo from './components/BiometricInfo';
+
+
+
 export default function App() {
   // 1. ÉTAT DE CONNEXION (L'interrupteur)
   const [user, setUser] = useState<any>(null);
-  
+
   // 2. NAVIGATION DU DASHBOARD
-  const [currentView, setCurrentView] = useState<'dashboard' | 'live-analysis' | 'history' | 'settings'>('dashboard');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'live-analysis' | 'history' | 'settings' | 'signup' | 'biometric'>('dashboard');
 
   // 3. ÉTATS DU FORMULAIRE
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [message, setMessage] = useState('');
 
   // FONCTION DE CONNEXION (Lien avec Node.js)
@@ -35,6 +42,17 @@ export default function App() {
       if (data.success) {
         setUser(data.user); // On fait entrer l'utilisateur
         setMessage('');
+        if (rememberMe) {
+          localStorage.setItem('user', JSON.stringify(data.user));
+        } else {
+          localStorage.removeItem('user');
+        }
+        // Si l'utilisateur n'a pas de taille ou poids, aller à la page biométrique
+        if (!data.user.taille || !data.user.poids) {
+          setCurrentView('biometric');
+        } else {
+          setCurrentView('dashboard');
+        }
       } else {
         setMessage(data.message);
       }
@@ -43,8 +61,19 @@ export default function App() {
     }
   };
 
-  // --- VUE 1 : LOGIN (Si personne n'est connecté) ---
+  // Auto-login si "Se souvenir de moi"
+  React.useEffect(() => {
+    const savedUser = localStorage.getItem('user');
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+  }, []);
+
+  // --- VUE 1 : LOGIN ou INSCRIPTION (Si personne n'est connecté) ---
   if (!user) {
+    if (currentView === 'signup') {
+      return <Signup setCurrentView={setCurrentView} />;
+    }
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-slate-100">
@@ -79,13 +108,48 @@ export default function App() {
                 value={password} onChange={(e) => setPassword(e.target.value)} required
               />
             </div>
+            <div className="flex items-center justify-between">
+              <label className="flex items-center text-sm gap-2">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={() => setRememberMe(!rememberMe)}
+                  className="accent-indigo-600"
+                />
+                Se souvenir de moi
+              </label>
+              <button
+                type="button"
+                className="text-indigo-600 text-sm hover:underline"
+                onClick={() => alert('Fonctionnalité à venir !')}
+              >
+                Mot de passe oublié ?
+              </button>
+            </div>
             <button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-indigo-200 transition-all active:scale-95">
               Démarrer la session
             </button>
           </form>
+          <div className="mt-6 text-center">
+            <span className="text-slate-500 text-sm">Pas encore de compte ? </span>
+            <button
+              className="text-indigo-600 text-sm font-bold hover:underline"
+              onClick={() => setCurrentView('signup')}
+            >
+              S'inscrire
+            </button>
+          </div>
         </div>
       </div>
     );
+  }
+
+  // --- VUE 1.5 : INFORMATIONS BIOMÉTRIQUES ---
+  if (currentView === 'biometric' && user) {
+    return <BiometricInfo user={user} onComplete={(updatedUser) => {
+      setUser(updatedUser);
+      setCurrentView('dashboard');
+    }} />;
   }
 
   // --- VUE 2 : DASHBOARD (Si connecté) ---
@@ -153,7 +217,7 @@ export default function App() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             {analysisCards.map((card) => (
               <div key={card.id} className="bg-white rounded-3xl p-1 shadow-sm border border-slate-100 hover:shadow-xl transition-all group cursor-pointer">
-                <div className={`h-40 bg-gradient-to-br ${card.color} rounded-[22px] flex items-center justify-center mb-4 transition-transform group-hover:scale-[0.98]`}>
+                <div className={`h-40 bg-linear-to-br ${card.color} rounded-[22px] flex items-center justify-center mb-4 transition-transform group-hover:scale-[0.98]`}>
                   <card.icon className="text-white" size={56} />
                 </div>
                 <div className="p-5">
@@ -164,7 +228,7 @@ export default function App() {
                   {/* MODIFICATION ICI : On ajoute le onClick pour changer la vue */}
                   <button 
                     onClick={() => setCurrentView('live-analysis')}
-                    className={`w-full py-3 rounded-xl bg-gradient-to-r ${card.color} text-white font-bold shadow-lg shadow-slate-200 transition-transform active:scale-95`}
+                    className={`w-full py-3 rounded-xl bg-linear-to-r ${card.color} text-white font-bold shadow-lg shadow-slate-200 transition-transform active:scale-95`}
                   >
                     Lancer l'IA
                   </button>
@@ -199,7 +263,7 @@ export default function App() {
         {currentView === 'history' && <SessionHistory />}
 
         {/* SI VUE = PARAMÈTRES */}
-        {currentView === 'settings' && <SettingsProfile />}
+        {currentView === 'settings' && <SettingsProfile userId={user.id} />}
 
         {/* Affiche le fichier LiveAnalysis.tsx seulement si on est sur 'live-analysis' */}
         {currentView === 'live-analysis' && <LiveAnalysis />}
