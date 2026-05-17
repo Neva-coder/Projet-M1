@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Home, History, Settings, User, Activity, Dumbbell, 
   Heart, Clock, TrendingUp, Ruler, LogIn, Mail, Lock, LogOut 
@@ -16,7 +16,23 @@ export default function App() {
   // 2. NAVIGATION DU DASHBOARD
   const [currentView, setCurrentView] = useState<'dashboard' | 'live-analysis' | 'history' | 'settings'>('dashboard');
 
-  // 3. ÉTATS DU FORMULAIRE
+  // 3. MODE SOMBRE
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem('darkMode');
+    return saved ? JSON.parse(saved) : false;
+  });
+
+  // Appliquer le mode sombre au document
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    localStorage.setItem('darkMode', JSON.stringify(darkMode));
+  }, [darkMode]);
+
+  // 4. ÉTATS DU FORMULAIRE
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -96,46 +112,70 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans">
+    <div className={`min-h-screen font-sans transition-colors duration-300 ${darkMode ? 'bg-slate-900' : 'bg-slate-50'}`}>
       {/* Navbar Style Facebook */}
-      <nav className="fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-50 px-6 h-16 flex items-center justify-between">
+      <nav className={`fixed top-0 left-0 right-0 z-50 px-6 h-16 flex items-center justify-between transition-colors duration-300 ${darkMode ? 'bg-slate-800 border-b border-slate-700' : 'bg-white border-b border-slate-200'}`}>
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
             <Activity className="text-white" size={18} />
           </div>
-          <span className="font-bold text-slate-800 hidden md:block">METRO-BIO</span>
+          <span className={`font-bold hidden md:block ${darkMode ? 'text-white' : 'text-slate-800'}`}>METRO-BIO</span>
         </div>
 
-        <div className="flex items-center gap-2 md:gap-8">
-          <button 
-            onClick={() => setCurrentView('dashboard')} 
-            className={`flex flex-col items-center p-2 rounded-lg transition-colors ${currentView === 'dashboard' ? 'text-indigo-600 bg-indigo-50' : 'text-slate-500 hover:bg-slate-50'}`}
+        <div className="flex items-center gap-1 md:gap-2">
+          <button
+            onClick={() => setCurrentView('dashboard')}
+            className={`flex flex-col items-center px-4 py-2 rounded-xl transition-all duration-300 relative group ${
+              currentView === 'dashboard'
+                ? 'text-indigo-600 bg-gradient-to-b from-indigo-50 to-indigo-100 shadow-sm'
+                : darkMode ? 'text-slate-400 hover:bg-slate-700 hover:text-slate-200' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+            }`}
           >
-            <Home size={22} /> <span className="text-[10px] font-medium">Accueil</span>
+            <Home size={22} className="transition-transform group-hover:scale-110" />
+            <span className="text-[10px] font-medium mt-1">Accueil</span>
+            {currentView === 'dashboard' && (
+              <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-8 h-0.5 bg-indigo-600 rounded-full"></div>
+            )}
           </button>
 
-          <button 
-            onClick={() => setCurrentView('history')} 
-            className={`flex flex-col items-center p-2 rounded-lg transition-colors ${currentView === 'history' ? 'text-indigo-600 bg-indigo-50' : 'text-slate-500 hover:bg-slate-50'}`}
+          <button
+            onClick={() => setCurrentView('history')}
+            className={`flex flex-col items-center px-4 py-2 rounded-xl transition-all duration-300 relative group ${
+              currentView === 'history'
+                ? 'text-indigo-600 bg-gradient-to-b from-indigo-50 to-indigo-100 shadow-sm'
+                : darkMode ? 'text-slate-400 hover:bg-slate-700 hover:text-slate-200' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+            }`}
           >
-            <History size={22} /> <span className="text-[10px] font-medium">Historique</span>
+            <History size={22} className="transition-transform group-hover:scale-110" />
+            <span className="text-[10px] font-medium mt-1">Historique</span>
+            {currentView === 'history' && (
+              <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-8 h-0.5 bg-indigo-600 rounded-full"></div>
+            )}
           </button>
 
           {/* NOUVEAU BOUTON PARAMÈTRES */}
-          <button 
-            onClick={() => setCurrentView('settings')} 
-            className={`flex flex-col items-center p-2 rounded-lg transition-colors ${currentView === 'settings' ? 'text-indigo-600 bg-indigo-50' : 'text-slate-500 hover:bg-slate-50'}`}
+          <button
+            onClick={() => setCurrentView('settings')}
+            className={`flex flex-col items-center px-4 py-2 rounded-xl transition-all duration-300 relative group ${
+              currentView === 'settings'
+                ? 'text-indigo-600 bg-gradient-to-b from-indigo-50 to-indigo-100 shadow-sm'
+                : darkMode ? 'text-slate-400 hover:bg-slate-700 hover:text-slate-200' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+            }`}
           >
-            <Settings size={22} /> <span className="text-[10px] font-medium">Paramètres</span>
+            <Settings size={22} className="transition-transform group-hover:scale-110" />
+            <span className="text-[10px] font-medium mt-1">Paramètres</span>
+            {currentView === 'settings' && (
+              <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-8 h-0.5 bg-indigo-600 rounded-full"></div>
+            )}
           </button>
         </div>
 
         <div className="flex items-center gap-4">
           <div className="text-right hidden sm:block">
-            <p className="text-sm font-bold text-slate-800">{user.nom}</p>
-            <p className="text-[10px] text-slate-500">ID: #{user.id}</p>
+            <p className={`text-sm font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>{user.nom}</p>
+            <p className={`text-[10px] ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>ID: #{user.id}</p>
           </div>
-          <button onClick={() => setUser(null)} className="p-2 text-rose-500 hover:bg-rose-50 rounded-full transition-colors">
+          <button onClick={() => setUser(null)} className={`p-2 rounded-full transition-colors ${darkMode ? 'text-rose-400 hover:bg-rose-900/30' : 'text-rose-500 hover:bg-rose-50'}`}>
             <LogOut size={22} />
           </button>
         </div>
@@ -145,24 +185,24 @@ export default function App() {
         {currentView === 'dashboard' && (
           <>
             <div className="mb-10">
-              <h1 className="text-3xl font-bold text-slate-800">Bonjour, {user.nom}</h1>
-              <p className="text-slate-500">Sélectionnez votre protocole de mesure aujourd'hui.</p>
+              <h1 className={`text-3xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>Bonjour, {user.nom}</h1>
+              <p className={darkMode ? 'text-slate-400' : 'text-slate-500'}>Sélectionnez votre protocole de mesure aujourd'hui.</p>
             </div>
 
           {/* Cartes d'Analyse */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             {analysisCards.map((card) => (
-              <div key={card.id} className="bg-white rounded-3xl p-1 shadow-sm border border-slate-100 hover:shadow-xl transition-all group cursor-pointer">
+              <div key={card.id} className={`${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100'} rounded-3xl p-1 shadow-sm border hover:shadow-xl transition-all group cursor-pointer`}>
                 <div className={`h-40 bg-gradient-to-br ${card.color} rounded-[22px] flex items-center justify-center mb-4 transition-transform group-hover:scale-[0.98]`}>
                   <card.icon className="text-white" size={56} />
                 </div>
                 <div className="p-5">
-                  <h3 className="text-xl font-bold text-slate-800 mb-1">{card.title}</h3>
+                  <h3 className={`text-xl font-bold mb-1 ${darkMode ? 'text-white' : 'text-slate-800'}`}>{card.title}</h3>
                   <p className="text-indigo-600 text-xs font-bold mb-3 uppercase tracking-wider">{card.subtitle}</p>
-                  <p className="text-slate-500 text-sm mb-6">{card.desc}</p>
-                  
+                  <p className={`text-sm mb-6 ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>{card.desc}</p>
+
                   {/* MODIFICATION ICI : On ajoute le onClick pour changer la vue */}
-                  <button 
+                  <button
                     onClick={() => setCurrentView('live-analysis')}
                     className={`w-full py-3 rounded-xl bg-gradient-to-r ${card.color} text-white font-bold shadow-lg shadow-slate-200 transition-transform active:scale-95`}
                   >
@@ -174,22 +214,22 @@ export default function App() {
           </div>
 
         <div className="mb-10">
-          <h1 className="text-3xl font-bold text-slate-800">Vos statistiques</h1>
+          <h1 className={`text-3xl font-bold ${darkMode ? 'text-white' : 'text-slate-800'}`}>Vos statistiques</h1>
         </div>
 
         {/* Statistiques rapides */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white p-6 rounded-2xl border border-slate-100 flex items-center gap-4">
+          <div className={`${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100'} p-6 rounded-2xl border flex items-center gap-4`}>
             <div className="p-3 bg-emerald-50 rounded-xl text-emerald-600"><TrendingUp size={24}/></div>
-            <div><p className="text-xs text-slate-500">Dernier Score</p><p className="text-xl font-bold">85%</p></div>
+            <div><p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Dernier Score</p><p className={`text-xl font-bold ${darkMode ? 'text-white' : ''}`}>85%</p></div>
           </div>
-          <div className="bg-white p-6 rounded-2xl border border-slate-100 flex items-center gap-4">
+          <div className={`${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100'} p-6 rounded-2xl border flex items-center gap-4`}>
             <div className="p-3 bg-blue-50 rounded-xl text-blue-600"><Clock size={24}/></div>
-            <div><p className="text-xs text-slate-500">Analyse</p><p className="text-xl font-bold">12 min</p></div>
+            <div><p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Analyse</p><p className={`text-xl font-bold ${darkMode ? 'text-white' : ''}`}>12 min</p></div>
           </div>
-          <div className="bg-white p-6 rounded-2xl border border-slate-100 flex items-center gap-4">
+          <div className={`${darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-100'} p-6 rounded-2xl border flex items-center gap-4`}>
             <div className="p-3 bg-purple-50 rounded-xl text-purple-600"><Ruler size={24}/></div>
-            <div><p className="text-xs text-slate-500">Angle Dos</p><p className="text-xl font-bold">167°</p></div>
+            <div><p className={`text-xs ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>Angle Dos</p><p className={`text-xl font-bold ${darkMode ? 'text-white' : ''}`}>167°</p></div>
           </div>
         </div>
           </>
@@ -199,7 +239,7 @@ export default function App() {
         {currentView === 'history' && <SessionHistory />}
 
         {/* SI VUE = PARAMÈTRES */}
-        {currentView === 'settings' && <SettingsProfile />}
+        {currentView === 'settings' && <SettingsProfile setCurrentView={setCurrentView} darkMode={darkMode} setDarkMode={setDarkMode} />}
 
         {/* Affiche le fichier LiveAnalysis.tsx seulement si on est sur 'live-analysis' */}
         {currentView === 'live-analysis' && <LiveAnalysis />}
