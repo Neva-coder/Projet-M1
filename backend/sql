@@ -1,0 +1,20 @@
+CREATE TABLE `users` (
+  `id` int(11) NOT NULL,
+  `nom` varchar(100) NOT NULL,
+  `prenom` varchar(100) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `password` varchar(100) NOT NULL,
+  `taille` FLOAT DEFAULT NULL,
+  `poids` FLOAT DEFAULT NULL,
+  `age` INT DEFAULT NULL,
+  `longueur_bras` FLOAT DEFAULT NULL,
+  `longueur_avant_bras` FLOAT DEFAULT NULL,
+  `longueur_jambe` FLOAT DEFAULT NULL,
+  `longueur_cuisse` FLOAT DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+
+INSERT INTO `users` (`id`, `nom`, `prenom`, `email`, `password`, `taille`, `poids`, `age`, `longueur_bras`, `longueur_avant_bras`, `longueur_jambe`, `longueur_cuisse`) VALUES
+(1, 'Oliva', 'Nantenainasoa', 'oliva@gmail.com', '123456', NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+
+--
