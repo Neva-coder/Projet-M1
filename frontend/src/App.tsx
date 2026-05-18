@@ -5,9 +5,10 @@ import {
 } from 'lucide-react';
 
 // Tes futurs composants
-import LiveAnalysis from './components/analyse';
+
 import SessionHistory from './components/history';
 import SettingsProfile from './components/setting';
+import LiveAnalysis from './components/LiveAnalysis';
 
 export default function App() {
   // 1. ÉTAT DE CONNEXION (L'interrupteur)
